@@ -1,0 +1,10 @@
+
+
+flask
+numpy
+scipy
+tensorflow
+opencv-python
+efficientnet
+mtcnn
+dlib

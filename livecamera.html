@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Camera Detection</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; }
+    video, canvas, img {
+      width: 400px;
+      border: 2px solid #333;
+      margin: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>📷 Real-Time Camera Capture</h2>
+  <video id="video" autoplay></video>
+  <br>
+  <button onclick="capture()">Capture & Detect</button>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <form id="captureForm" method="POST" action="/capture_image">
+    <input type="hidden" name="image" id="imageField">
+  </form>
+
+  {% if result %}
+    <h3>Result: {{ result }}</h3>
+    <p>Input Image:</p>
+    <img src="{{ inputimage }}">
+    <p>Detection Output:</p>
+    <img src="{{ outputimage }}">
+  {% endif %}
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+
+    // Request camera access
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; });
+
+    function capture() {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataURL = canvas.toDataURL("image/jpeg");
+      document.getElementById("imageField").value = dataURL;
+      document.getElementById("captureForm").submit();
+    }
+  </script>
+</body>
+</html>
